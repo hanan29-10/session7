@@ -1,0 +1,32 @@
+{
+  "name": "library-book-management-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Session 6 Library Book Management API using Express, TypeScript, Prisma, and PostgreSQL.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/client": "6.16.2",
+    "dotenv": "16.6.1",
+    "express": "5.1.0",
+    "zod": "3.24.1"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.3",
+    "@types/node": "22.18.0",
+    "@types/supertest": "6.0.3",
+    "prisma": "6.16.2",
+    "supertest": "7.1.4",
+    "tsx": "4.20.5",
+    "typescript": "5.9.2",
+    "vitest": "3.2.4"
+  }
+}

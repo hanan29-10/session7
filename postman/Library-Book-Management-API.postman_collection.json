@@ -1,0 +1,19 @@
+{
+  "info": {
+    "name": "Library Book Management API",
+    "description": "Session 6 CRUD requests. Create a category in PostgreSQL first and set categoryId in the collection variable.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "bookId", "value": "1" }
+  ],
+  "item": [
+    { "name": "List books", "request": { "method": "GET", "url": "{{baseUrl}}/api/books" } },
+    { "name": "Create book", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"categoryId\": {{categoryId}},\n  \"title\": \"Clean Code\",\n  \"author\": \"Robert C. Martin\",\n  \"isbn\": \"9780132350884\",\n  \"publishedYear\": 2008,\n  \"totalCopies\": 3,\n  \"availableCopies\": 3\n}" }, "url": "{{baseUrl}}/api/books" } },
+    { "name": "Get book", "request": { "method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+    { "name": "Update book", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"availableCopies\": 2\n}" }, "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+    { "name": "Delete book", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/books/{{bookId}}" } }
+  ]
+}

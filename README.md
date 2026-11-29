@@ -1,66 +1,80 @@
-# Library Management System (PostgreSQL)
+# Library Book Management API — Session 6
 
-A small, beginner-friendly database project for managing library members, books, categories, and borrowing history.
+A REST API for managing library books using Express 5, TypeScript, PostgreSQL, Prisma ORM, and Zod. The API uses Prisma for all runtime database access.
 
-## Files
+## Technologies
 
-| File | Purpose |
-| --- | --- |
-| `schema.sql` | Creates the four related tables and constraints. |
-| `seed.sql` | Inserts sample data and historical rows for index testing. |
-| `queries.sql` | CRUD, JOIN, GROUP BY, and pagination examples. |
-| `transactions.sql` | COMMIT and ROLLBACK demonstrations. |
-| `indexes.sql` | Index creation and before/after `EXPLAIN ANALYZE`. |
-| `AI_USAGE.md` | Documents the use of ChatGPT. |
+Node.js, Express 5, TypeScript, PostgreSQL, Prisma ORM, Zod, Vitest, and Supertest.
 
-## Data model
-
-`categories` has many `books`. `users` and `books` are connected through `borrowings`: one member can borrow many books over time, and one book can appear in many borrowing records.
-
-## Run with psql
-
-Create a database, then run the scripts in this order:
-
-```sql
-CREATE DATABASE library_management;
-```
-
-Connect to it, then from a terminal in this folder run:
+## Installation and configuration
 
 ```powershell
-psql -U postgres -d library_management -f schema.sql
-psql -U postgres -d library_management -f seed.sql
-psql -U postgres -d library_management -f queries.sql
-psql -U postgres -d library_management -f transactions.sql
-psql -U postgres -d library_management -f indexes.sql
+npm.cmd install
+Copy-Item .env.example .env
 ```
 
-Replace `postgres` with your PostgreSQL username if needed. You may be prompted for its password.
+Set `DATABASE_URL` in `.env` to your PostgreSQL database. Do not commit `.env`.
 
-## Run with pgAdmin
+## Prisma migration
 
-1. Create a database named `library_management`.
-2. Open **Query Tool** for that database.
-3. Open each SQL file and execute it in this order: `schema.sql`, `seed.sql`, `queries.sql`, `transactions.sql`, then `indexes.sql`.
-4. Read the result grid/messages after each script. In `indexes.sql`, compare the two `EXPLAIN ANALYZE` outputs.
+Create an empty database, then apply the committed initial migration:
 
-## Verification queries
-
-After running the schema and seed scripts, these checks should succeed:
-
-```sql
-SELECT COUNT(*) AS category_count FROM categories;
-SELECT COUNT(*) AS member_count FROM users;
-SELECT COUNT(*) AS book_count FROM books;
-SELECT COUNT(*) AS borrowing_count FROM borrowings;
+```powershell
+npm.cmd run prisma:generate
+npm.cmd run prisma:deploy
 ```
 
-Expected base counts are 5 categories, 6 users, 8 books, and 12,007 borrowings. The count changes after the committed transaction because it creates one additional borrowing. `queries.sql` leaves its temporary member deleted.
+For local schema changes: `npm.cmd run prisma:migrate -- --name describe_your_change`.
 
-## Notes on the index demonstration
+The migration preserves the Session 5 table design, foreign keys, defaults, unique requirements, and checks. Creating a book requires an existing category because `category_id` is required; create one manually before adding books.
 
-`seed.sql` creates 12,000 valid historical borrowing rows so the date index has meaningful work to optimize. The first plan in `indexes.sql` is captured before the index exists. The second is captured after creation. PostgreSQL chooses a plan based on its version, table statistics, and estimated cost, but with this selective date predicate it should generally move from a sequential scan to an index-based plan.
+## Run
 
-## Local verification status
+```powershell
+npm.cmd run dev
+# production build
+npm.cmd run build
+npm.cmd start
+```
 
-This project was not executed in the supplied workspace because no PostgreSQL `psql` client was available. The files are PostgreSQL-compatible and ready to run using the instructions above.
+The default address is `http://localhost:3000`; set `PORT` to change it.
+
+## API endpoints
+
+| Method | Endpoint | Success | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/books` | 200 | List books, newest first. |
+| POST | `/api/books` | 201 | Create a book. |
+| GET | `/api/books/:id` | 200 | Get one book. |
+| PATCH | `/api/books/:id` | 200 | Update provided fields. |
+| DELETE | `/api/books/:id` | 204 | Delete a book. |
+
+Responses use `{ "data": ... }`; errors use `{ "error": { "message": ... } }`.
+
+```json
+{
+  "categoryId": 1,
+  "title": "Clean Code",
+  "author": "Robert C. Martin",
+  "isbn": "9780132350884",
+  "publishedYear": 2008,
+  "totalCopies": 3,
+  "availableCopies": 3
+}
+```
+
+`categoryId`, `title`, `author`, and a 13-digit `isbn` are required. `publishedYear` is 1000–2100; `totalCopies` is positive; `availableCopies` is 0 through `totalCopies`. Invalid IDs return 400, missing books return 404, and duplicate ISBNs return 409. Import `postman/Library-Book-Management-API.postman_collection.json` for all CRUD requests.
+
+## Testing
+
+```powershell
+npm.cmd run typecheck
+npm.cmd run build
+npm.cmd test
+```
+
+Integration tests run CRUD, validation, invalid-ID, and not-found checks only when `DATABASE_URL` is set. Run the migration first. To verify persistence: create a book, restart the server, and request it by ID.
+
+## Current verification
+
+The initial migration is applied to the configured local PostgreSQL database. Prisma connectivity, type checking, production build, and all four tests (including database CRUD integration tests) have been run successfully. See `AI_USAGE.md` for the precise record.
