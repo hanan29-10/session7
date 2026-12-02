@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import { app } from './app.js';
 import { prisma } from './lib/prisma.js';
+import { validateSecrets } from './lib/token.js';
+
+validateSecrets();
 
 const port = Number(process.env.PORT ?? 3000);
 

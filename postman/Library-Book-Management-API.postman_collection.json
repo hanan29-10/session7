@@ -1,19 +1,15 @@
 {
-  "info": {
-    "name": "Library Book Management API",
-    "description": "Session 6 CRUD requests. Create a category in PostgreSQL first and set categoryId in the collection variable.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "variable": [
-    { "key": "baseUrl", "value": "http://localhost:3000" },
-    { "key": "categoryId", "value": "1" },
-    { "key": "bookId", "value": "1" }
-  ],
+  "info": { "name": "Library Book Management API — Session 7", "description": "Authentication, refresh, and role-protected book requests.", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000" }, { "key": "categoryId", "value": "1" }, { "key": "bookId", "value": "1" }, { "key": "accessToken", "value": "" }, { "key": "refreshToken", "value": "" }, { "key": "adminAccessToken", "value": "" }],
   "item": [
-    { "name": "List books", "request": { "method": "GET", "url": "{{baseUrl}}/api/books" } },
-    { "name": "Create book", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"categoryId\": {{categoryId}},\n  \"title\": \"Clean Code\",\n  \"author\": \"Robert C. Martin\",\n  \"isbn\": \"9780132350884\",\n  \"publishedYear\": 2008,\n  \"totalCopies\": 3,\n  \"availableCopies\": 3\n}" }, "url": "{{baseUrl}}/api/books" } },
-    { "name": "Get book", "request": { "method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}" } },
-    { "name": "Update book", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"availableCopies\": 2\n}" }, "url": "{{baseUrl}}/api/books/{{bookId}}" } },
-    { "name": "Delete book", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/books/{{bookId}}" } }
+    { "name": "Register USER", "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('accessToken', body.data.tokens.accessToken);", "pm.collectionVariables.set('refreshToken', body.data.tokens.refreshToken);"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\",\n  \"password\": \"at-least-eight-characters\"\n}" }, "url": "{{baseUrl}}/api/auth/register" } },
+    { "name": "Login", "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('accessToken', body.data.tokens.accessToken);", "pm.collectionVariables.set('refreshToken', body.data.tokens.refreshToken);"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"ada@example.com\",\n  \"password\": \"at-least-eight-characters\"\n}" }, "url": "{{baseUrl}}/api/auth/login" } },
+    { "name": "Refresh token", "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "pm.collectionVariables.set('accessToken', body.data.accessToken);", "pm.collectionVariables.set('refreshToken', body.data.refreshToken);"] } }], "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }, "url": "{{baseUrl}}/api/auth/refresh" } },
+    { "name": "Logout", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/auth/logout", "description": "Returns 204 with an empty body. The current session is revoked; subsequent book requests using its access token and refresh requests using its refresh token return 401. Log in again to create a new session." }, "response": [{ "name": "Session revoked", "originalRequest": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/auth/logout" }, "status": "No Content", "code": 204, "header": [], "body": "" }] },
+    { "name": "List books", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/books" } },
+    { "name": "Get book", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }], "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+    { "name": "Create book (ADMIN)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }], "body": { "mode": "raw", "raw": "{\n  \"categoryId\": {{categoryId}},\n  \"title\": \"Clean Code\",\n  \"author\": \"Robert C. Martin\",\n  \"isbn\": \"9780132350884\",\n  \"totalCopies\": 3,\n  \"availableCopies\": 3\n}" }, "url": "{{baseUrl}}/api/books" } },
+    { "name": "Update book (ADMIN)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }], "body": { "mode": "raw", "raw": "{\n  \"availableCopies\": 2\n}" }, "url": "{{baseUrl}}/api/books/{{bookId}}" } },
+    { "name": "Delete book (ADMIN)", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{adminAccessToken}}" }], "url": "{{baseUrl}}/api/books/{{bookId}}" } }
   ]
 }
